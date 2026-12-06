@@ -2082,8 +2082,15 @@
 
     async function main() {
       showLoading();
-      // Music comes first.
-      libraries = orderLibraries(await fetchJson('/api/library/libraries'));
+      // Music comes first. When the media server can't be reached (down for maintenance), a plugin's
+      // tabs (Live TV) still work, so they are shown on their own; other failures stop here as before.
+      try {
+        libraries = orderLibraries(await fetchJson('/api/library/libraries'));
+      } catch (err) {
+        if (!getTabs().length || err.code || (err.status && err.status < 500)) throw err;
+        console.warn('Libraries unavailable; showing plugin tabs only', err);
+        libraries = [];
+      }
       // Playlists (of music) are not in a library but on the server; they get a tab of their own, after music.
       try {
         if ((await fetchJson('/api/library/playlists')).length) {
@@ -2125,6 +2132,8 @@
         openLibrary(requestedLibrary, requestedView);
       } else if (libraries.length) {
         openLibrary(libraries[0]);
+      } else if (getTabs().length) {
+        openPluginTab(getTabs()[0]);
       }
       musicHost.restore();
       loadContinueWatching();
