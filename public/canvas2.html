@@ -275,6 +275,10 @@
     #timeLabel.live-indicator .ico { width: 20px; height: 20px; vertical-align: 0; }
     #timeLabel.live-active { color: var(--player-live); background: rgba(255,255,255,0.12); }
     #timeLabel.live-paused { color: var(--player-warn); background: rgba(255,255,255,0.12); }
+    /* Live keeps one pill: the dot turns into a small spinner while it buffers, so LIVE never swaps out and the pill keeps its width. */
+    #timeLabel .liveMark { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; }
+    #timeLabel .liveSpin { width: 16px; height: 16px; box-sizing: border-box; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; border-radius: 50%; animation: playSpin 0.8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { #timeLabel .liveSpin { animation-duration: 2s; } }
 
     #resumeBanner {
       position: fixed;
@@ -982,9 +986,14 @@
       // Inline SVG, not glyphs: the car browser has no font for the symbols.
       const ICON_PLAY = iconSvg('play');
       const ICON_PAUSE = iconSvg('pause');
+      // Set once a live stream has played; after that a stall shows on the LIVE pill (see updateLiveLabel).
+      let livePlayedOnce = false;
       // Spinner while the player is loading or rebuffering, else play/pause glyph.
       function renderPlayPause(state) {
-        const busy = state === 'loading' || state === 'buffering';
+        // Live: once it has played, a stall shows on the LIVE pill instead, so this button does not flip back and forth.
+        const liveStall = isLive && state === 'buffering' && livePlayedOnce;
+        const busy = state === 'loading' || (state === 'buffering' && !liveStall);
+        if (liveStall) { playPauseBtn.setAttribute('aria-busy', 'false'); playPauseBtn.innerHTML = ICON_PAUSE; return; }
         playPauseBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
         playPauseBtn.innerHTML = busy
           ? '<span class="spinner" role="status" aria-label="Loading"></span>'
@@ -1358,7 +1367,8 @@
           broadcastMusic(true);
           if (state === 'playing') clearStoppedBanner();
           mediaControls?.update(state, { position: player?.clock?.currentTime, duration: player?.duration });
-          setPinned(state !== 'playing');
+          // A live stall after playback started does not pin the controls open, so the bar does not flash.
+          if (!(isLive && state === 'buffering' && livePlayedOnce)) setPinned(state !== 'playing');
           if (isLive) updateLiveLabel(state);
           queueMicrotask(() => reportPlaybackState(state === 'playing' ? 'playing' : state === 'ended' ? 'stopped' : 'paused'));
           if (isLive && state === 'error') scheduleLiveReconnect();
@@ -2490,23 +2500,41 @@
         audioUnlockBtn.style.display = 'block';
       }
 
-      // Paused live playback buffers behind the live edge; reflect that in the label.
+      // One LIVE pill for playing, buffering and connecting: only the mark beside the word changes (dot or spinner),
+      // and a stall shorter than LIVE_STALL_SHOW_MS shows nothing at all. Paused live playback falls behind the
+      // live edge, so it offers "Go live" instead.
+      const LIVE_STALL_SHOW_MS = 700;
+      let liveStallTimer = null;
+      function liveMark(spinning) {
+        const mark = document.createElement('span');
+        mark.className = 'liveMark';
+        mark.append(spinning ? Object.assign(document.createElement('span'), { className: 'liveSpin' }) : iconEl('dot'));
+        return mark;
+      }
+      function showLivePill(spinning) {
+        timeLabel.classList.remove('live-paused');
+        timeLabel.classList.add('live-active');
+        timeLabel.replaceChildren(liveMark(spinning), 'LIVE');
+        timeLabel.title = spinning ? 'Live · buffering — tap to jump to live' : 'Jump to live';
+        timeLabel.setAttribute('aria-busy', spinning ? 'true' : 'false');
+      }
       function updateLiveLabel(state) {
-        timeLabel.classList.remove('live-active', 'live-paused');
+        clearTimeout(liveStallTimer);
+        liveStallTimer = null;
         if (state === 'playing') {
-          timeLabel.replaceChildren(iconEl('dot'), ' LIVE');
-          timeLabel.title = 'Jump to live';
-          timeLabel.classList.add('live-active');
+          livePlayedOnce = true;
+          showLivePill(false);
         } else if (state === 'paused') {
+          timeLabel.classList.remove('live-active');
+          timeLabel.classList.add('live-paused');
+          timeLabel.removeAttribute('aria-busy');
           timeLabel.textContent = 'Go live';
           timeLabel.title = 'Not live — tap to jump to live';
-          timeLabel.classList.add('live-paused');
-        } else if (state === 'buffering') {
-          timeLabel.textContent = 'LIVE · buffering…';
-          timeLabel.title = 'Jump to live';
+        } else if (state === 'buffering' && livePlayedOnce) {
+          // Leave the pill as it is for a moment; most stalls are over before anyone would notice.
+          liveStallTimer = setTimeout(() => { if (player.state === 'buffering') showLivePill(true); }, LIVE_STALL_SHOW_MS);
         } else {
-          timeLabel.textContent = 'LIVE · connecting…';
-          timeLabel.title = 'Jump to live';
+          showLivePill(true);
         }
       }
 
