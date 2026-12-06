@@ -55,9 +55,21 @@ test('channels are sorted by number, and only groups that have channels are list
   assert.equal(channels[1].epgId, '12');
 });
 
-test('ffmpeg copies the video, converts audio to AAC and writes fragmented MP4 to stdout', () => {
+test('below Ultra the video is converted to the player\'s tier; Ultra passes the channel through', () => {
+  const high = ffmpegArgs('http://pi/live/u/p/1.ts');
+  assert.equal(high[high.indexOf('-c:v') + 1], 'libx264', 'High is the default');
+  assert.match(high[high.indexOf('-vf') + 1], /min\(720,ih\).*fps=30/);
+  assert.equal(high[high.indexOf('-b:v') + 1], '2000k');
+  const low = ffmpegArgs('http://pi/live/u/p/1.ts', { quality: 'low' });
+  assert.match(low[low.indexOf('-vf') + 1], /min\(360,ih\)/);
+  assert.equal(ffmpegArgs('x', { quality: 'nonsense' })[ffmpegArgs('x', { quality: 'nonsense' }).indexOf('-b:v') + 1], '2000k');
+  const ultra = ffmpegArgs('http://pi/live/u/p/1.ts', { quality: 'ultra' });
+  assert.equal(ultra[ultra.indexOf('-c:v') + 1], 'copy');
+  assert.ok(!ultra.includes('-vf'));
+});
+
+test('ffmpeg converts audio to AAC and writes fragmented MP4 to stdout', () => {
   const args = ffmpegArgs('http://pi/live/u/p/1.ts');
-  assert.equal(args[args.indexOf('-c:v') + 1], 'copy');
   assert.equal(args[args.indexOf('-c:a') + 1], 'aac');
   assert.match(args[args.indexOf('-movflags') + 1], /empty_moov/);
   assert.doesNotMatch(args[args.indexOf('-movflags') + 1], /frag_keyframe/, 'fragments are not tied to keyframes, which can be seconds apart');

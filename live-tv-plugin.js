@@ -108,7 +108,31 @@ export function shapeChannels(categories, streams) {
 // ffmpeg's messages can include the stream URL, which carries the password.
 const scrub = (text, secrets) => secrets.filter(Boolean).reduce((out, secret) => out.split(secret).join('***'), String(text));
 
-export function ffmpegArgs(input) {
+// The player's quality ladder (public/engine/quality-tiers.js). The canvas player is sized for these:
+// at High it keeps only a few decoded 720p frames, so a channel's own 1080p60 cannot keep up and
+// flickers between playing and buffering. Below Ultra the video is converted to the tier, as Plex does
+// for on-demand playback; Ultra (1080p60, chosen by hand for newer hardware) passes the channel through.
+export const LIVE_TIERS = {
+  high: { height: 720, bitrate: 2000 },
+  medium: { height: 540, bitrate: 1000 },
+  low: { height: 360, bitrate: 500 },
+};
+const liveTier = (quality) => (quality === 'ultra' ? null : LIVE_TIERS[quality] || LIVE_TIERS.high);
+
+function videoArgs(quality) {
+  const tier = liveTier(quality);
+  if (!tier) return ['-c:v', 'copy'];
+  return [
+    // Interlaced frames are deinterlaced (progressive ones pass), then scaled down (never up) and capped at 30 fps.
+    '-vf', `bwdif=mode=send_frame:deint=interlaced,scale=-2:'min(${tier.height},ih)',fps=30`,
+    // zerolatency: no B-frames or lookahead, so frames leave as they arrive and are cheap to decode.
+    '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency', '-pix_fmt', 'yuv420p',
+    '-b:v', `${tier.bitrate}k`, '-maxrate', `${tier.bitrate}k`, '-bufsize', `${tier.bitrate * 2}k`,
+    '-g', '60',
+  ];
+}
+
+export function ffmpegArgs(input, { quality = 'high' } = {}) {
   return [
     '-hide_banner', '-loglevel', 'error', '-nostdin',
     '-user_agent', USER_AGENT,
@@ -116,7 +140,7 @@ export function ffmpegArgs(input) {
     '-fflags', '+genpts+discardcorrupt',
     '-i', input,
     '-map', '0:v:0?', '-map', '0:a:0?',
-    '-c:v', 'copy',
+    ...videoArgs(quality),
     '-c:a', 'aac', '-ac', '2', '-b:a', '160k',
     // Short fragments (a quarter second), not one per keyframe: IPTV keyframes can be seconds apart, and
     // a fragment is only sent once it is complete, so per-keyframe fragments arrive in bursts that drain
@@ -201,9 +225,9 @@ export function createLiveTv({ url, username, password }, { fetchImpl = fetch, s
   }
 
   // Starts ffmpeg and resolves once it has produced its first bytes (or rejects if it never does).
-  function startStream(viewer, id) {
+  function startStream(viewer, id, { quality } = {}) {
     stopViewer(viewer);
-    const child = spawnImpl('ffmpeg', ffmpegArgs(streamUrl(id)), { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawnImpl('ffmpeg', ffmpegArgs(streamUrl(id), { quality }), { stdio: ['ignore', 'pipe', 'pipe'] });
     running.set(viewer, child);
     let stderr = '';
     child.stderr.on('data', (chunk) => { if (stderr.length < 4000) stderr += chunk; });
@@ -295,7 +319,7 @@ export default {
         // The same rules as any other playback: quotas and stream limits, and one stream per viewer.
         await beginWatchTime(req, res);
         await stopOwner(req);
-        const started = await liveTv.startStream(viewer, channel.id);
+        const started = await liveTv.startStream(viewer, channel.id, { quality: String(req.query.quality || '') });
         child = started.child;
         if (closed) { child.kill('SIGKILL'); return; }
         res.set({ 'Content-Type': 'video/mp4', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' });
