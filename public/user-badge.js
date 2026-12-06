@@ -15,7 +15,7 @@ function makeAvatar(title, thumb, size) {
   }
   const fallback = document.createElement('div');
   fallback.textContent = (title || '?').slice(0, 1).toUpperCase();
-  fallback.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:#444;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * 0.45)}px;flex-shrink:0;`;
+  fallback.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:var(--color-surface-strong);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * 0.45)}px;flex-shrink:0;`;
   return fallback;
 }
 
@@ -25,19 +25,19 @@ function makeAvatar(title, thumb, size) {
 // falls back to selecting the text.
 function serverSection(server) {
   const section = document.createElement('div');
-  section.style.cssText = 'margin: 4px auto 20px; max-width: 420px; text-align: left; background: #222; border: 1px solid #333; border-radius: 10px; padding: 14px 16px;';
+  section.style.cssText = 'margin: 4px auto 20px; max-width: 420px; text-align: left; background: var(--color-surface-raised); border: 1px solid var(--color-border-subtle); border-radius: 10px; padding: 14px 16px;';
   const label = document.createElement('div');
   label.textContent = 'Server';
-  label.style.cssText = 'color: #999; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;';
+  label.style.cssText = 'color: var(--color-text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;';
   const name = document.createElement('div');
   name.textContent = server.name || 'Jellyfin server';
-  name.style.cssText = 'font-size: 17px; font-weight: 600; color: #fff; word-break: break-word;';
+  name.style.cssText = 'font-size: 17px; font-weight: 600; color: var(--color-text-strong); word-break: break-word;';
   section.append(label, name);
   if (!server.address) return section;
 
   const hint = document.createElement('div');
   hint.textContent = 'To sign in to this server, enter:';
-  hint.style.cssText = 'color: #999; font-size: 13px; margin: 12px 0 6px;';
+  hint.style.cssText = 'color: var(--color-text-muted); font-size: 13px; margin: 12px 0 6px;';
   const row = document.createElement('div');
   row.style.cssText = 'display: flex; gap: 8px; align-items: center;';
   const field = document.createElement('input');
@@ -45,16 +45,16 @@ function serverSection(server) {
   field.readOnly = true;
   field.value = server.address;
   field.setAttribute('aria-label', 'Server name or address');
-  field.style.cssText = 'flex: 1; min-width: 0; background: #111; color: #fff; border: 1px solid #444; border-radius: 6px; padding: 10px 12px; font: 600 16px ui-monospace, Menlo, Consolas, monospace;';
+  field.style.cssText = 'flex: 1; min-width: 0; background: var(--color-bg); color: var(--color-text-strong); border: 1px solid var(--color-border); border-radius: 6px; padding: 10px 12px; font: 600 16px ui-monospace, Menlo, Consolas, monospace;';
   field.addEventListener('focus', () => field.select());
   field.addEventListener('click', () => field.select());
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.textContent = 'Copy';
-  copy.style.cssText = 'min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid #666; background: #2a2a2a; color: #eee; font: inherit; font-size: 14px; cursor: pointer;';
+  copy.style.cssText = 'min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: var(--color-surface-hover); color: var(--color-text); font: inherit; font-size: 14px; cursor: pointer;';
   const note = document.createElement('div');
   note.setAttribute('aria-live', 'polite');
-  note.style.cssText = 'color: #999; font-size: 12px; min-height: 16px; margin-top: 6px;';
+  note.style.cssText = 'color: var(--color-text-muted); font-size: 12px; min-height: 16px; margin-top: 6px;';
   const copied = () => { note.textContent = 'Copied.'; setTimeout(() => { note.textContent = ''; }, 3000); };
   const fallback = () => {
     field.focus();
@@ -78,28 +78,28 @@ function serverSection(server) {
 const SERVER_CHOICE_KEY = 'freeStuffCrazyPlayer.plexServer';
 function plexServerSection(server) {
   const section = document.createElement('div');
-  section.style.cssText = 'margin: 24px auto 0; max-width: 420px; text-align: left; background: #222; border: 1px solid #333; border-radius: 10px; padding: 14px 16px;';
+  section.style.cssText = 'margin: 24px auto 0; max-width: 420px; text-align: left; background: var(--color-surface-raised); border: 1px solid var(--color-border-subtle); border-radius: 10px; padding: 14px 16px;';
   const label = document.createElement('div');
   label.textContent = 'Server';
-  label.style.cssText = 'color: #999; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;';
+  label.style.cssText = 'color: var(--color-text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;';
   const name = document.createElement('div');
   name.textContent = server.name;
-  name.style.cssText = 'font-size: 17px; font-weight: 600; color: #fff; word-break: break-word;';
+  name.style.cssText = 'font-size: 17px; font-weight: 600; color: var(--color-text-strong); word-break: break-word;';
   const switchButton = document.createElement('button');
   switchButton.type = 'button';
   switchButton.textContent = 'Switch server';
-  switchButton.style.cssText = 'margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid #666; background: #2a2a2a; color: #eee; font: inherit; font-size: 14px; cursor: pointer;';
+  switchButton.style.cssText = 'margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: var(--color-surface-hover); color: var(--color-text); font: inherit; font-size: 14px; cursor: pointer;';
   const list = document.createElement('div');
   list.style.cssText = 'display: grid; gap: 8px; margin-top: 12px;';
   const message = document.createElement('div');
   message.setAttribute('aria-live', 'polite');
-  message.style.cssText = 'color: #999; font-size: 13px; min-height: 16px; margin-top: 8px;';
-  const fail = (text) => { message.textContent = text; message.style.color = '#ff6b6b'; };
+  message.style.cssText = 'color: var(--color-text-muted); font-size: 13px; min-height: 16px; margin-top: 8px;';
+  const fail = (text) => { message.textContent = text; message.style.color = 'var(--color-danger)'; };
   section.append(label, name, switchButton, list, message);
 
   async function choose(chosen) {
     message.textContent = `Switching to ${chosen.name}…`;
-    message.style.color = '#999';
+    message.style.color = 'var(--color-text-muted)';
     try {
       const res = await fetch('/api/auth/plex/switch-server', {
         method: 'POST',
@@ -120,7 +120,7 @@ function plexServerSection(server) {
     switchButton.disabled = true;
     list.replaceChildren();
     message.textContent = 'Checking your servers…';
-    message.style.color = '#999';
+    message.style.color = 'var(--color-text-muted)';
     try {
       const res = await fetch('/api/auth/plex/servers', { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
@@ -131,16 +131,16 @@ function plexServerSection(server) {
         const row = document.createElement('button');
         row.type = 'button';
         row.disabled = current || !entry.online;
-        row.style.cssText = 'display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; text-align: left; min-height: 48px; padding: 8px 12px; border-radius: 8px; border: 1px solid #444; background: #1c1c1c; color: #eee; font: inherit; cursor: pointer;' + (row.disabled ? 'opacity: .6; cursor: default;' : '');
+        row.style.cssText = 'display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; text-align: left; min-height: 48px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer;' + (row.disabled ? 'opacity: .6; cursor: default;' : '');
         const rowName = document.createElement('span');
         rowName.textContent = entry.name;
         rowName.style.cssText = 'font-weight: 600; word-break: break-word;';
         const who = document.createElement('span');
         who.textContent = entry.owned ? 'Yours' : entry.sharedBy ? `Shared by ${entry.sharedBy}` : 'Shared with you';
-        who.style.cssText = 'font-size: 12px; color: #999;';
+        who.style.cssText = 'font-size: 12px; color: var(--color-text-muted);';
         const state = document.createElement('span');
         state.textContent = current ? 'Current' : !entry.online ? 'Offline' : entry.relayOnly ? 'Online (slow)' : 'Online';
-        state.style.cssText = `grid-row: 1 / span 2; grid-column: 2; font-size: 12px; color: ${!entry.online ? '#ff9a9a' : entry.relayOnly ? '#f2c94c' : '#6fcf97'};`;
+        state.style.cssText = `grid-row: 1 / span 2; grid-column: 2; font-size: 12px; color: ${!entry.online ? 'var(--color-offline)' : entry.relayOnly ? 'var(--color-relay)' : 'var(--color-online)'};`;
         row.append(rowName, who, state);
         row.addEventListener('click', () => choose(entry));
         list.append(row);
@@ -159,12 +159,12 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
   overlay.style.cssText = `
     position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000;
     display: flex; align-items: center; justify-content: center;
-    font-family: -apple-system, system-ui, sans-serif; color: #eee;
+    font-family: -apple-system, system-ui, sans-serif; color: var(--color-text);
   `;
 
   const card = document.createElement('div');
   card.style.cssText = `
-    background: #181818; border-radius: 14px; padding: 32px;
+    background: var(--color-surface-modal); border-radius: 14px; padding: 32px;
     width: min(960px, 92vw); max-height: 85vh; overflow-y: auto; text-align: center;
   `;
   overlay.appendChild(card);
@@ -183,13 +183,13 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
   closeButton.textContent = '×';
   closeButton.setAttribute('aria-label', 'Close');
   closeButton.style.cssText = 'position:absolute;top:8px;right:8px;width:44px;height:44px;'
-    + 'background:none;border:none;border-radius:22px;color:#999;font:inherit;font-size:28px;line-height:1;cursor:pointer;';
+    + 'background:none;border:none;border-radius:22px;color:var(--color-text-muted);font:inherit;font-size:28px;line-height:1;cursor:pointer;';
   closeButton.addEventListener('click', close);
   card.appendChild(closeButton);
 
   const title = document.createElement('p');
   title.textContent = profiles ? "Who's watching?" : `Signed in to ${server?.name || source?.name || 'the media server'} as ${userTitle || 'this user'}.`;
-  title.style.cssText = 'color: #999; font-size: 14px; margin: 0 0 16px;';
+  title.style.cssText = 'color: var(--color-text-muted); font-size: 14px; margin: 0 0 16px;';
   card.appendChild(title);
   if (server && !profiles) card.appendChild(serverSection(server));
 
@@ -201,7 +201,7 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
   if (profiles && server?.switchable) card.appendChild(plexServerSection(server));
 
   const status = document.createElement('div');
-  status.style.cssText = 'margin-top: 18px; font-size: 13px; color: #999; min-height: 18px;';
+  status.style.cssText = 'margin-top: 18px; font-size: 13px; color: var(--color-text-muted); min-height: 18px;';
   card.appendChild(status);
 
   const pinForm = document.createElement('form');
@@ -211,11 +211,11 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
   pinInput.inputMode = 'numeric';
   pinInput.maxLength = 4;
   pinInput.placeholder = 'PIN';
-  pinInput.style.cssText = 'background:#1c1c1c;color:#eee;border:1px solid #444;border-radius:6px;padding:10px 12px;font-size:18px;width:120px;text-align:center;letter-spacing:4px;';
+  pinInput.style.cssText = 'background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);border-radius:6px;padding:10px 12px;font-size:18px;width:120px;text-align:center;letter-spacing:4px;';
   const pinSubmit = document.createElement('button');
   pinSubmit.type = 'submit';
   pinSubmit.textContent = 'Go';
-  pinSubmit.style.cssText = 'background:#ffc233;color:#111;border:none;border-radius:6px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;margin-left:8px;';
+  pinSubmit.style.cssText = 'background:var(--color-accent);color:var(--color-on-accent);border:none;border-radius:6px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;margin-left:8px;';
   pinForm.appendChild(pinInput);
   pinForm.appendChild(pinSubmit);
   card.appendChild(pinForm);
@@ -224,24 +224,24 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
     const adminLink = document.createElement('a');
     adminLink.href = '/admin';
     adminLink.textContent = 'Admin';
-    adminLink.style.cssText = 'display:inline-block;margin-top:20px;padding:10px 16px;border:1px solid #666;border-radius:8px;color:#eee;text-decoration:none;';
+    adminLink.style.cssText = 'display:inline-block;margin-top:20px;padding:10px 16px;border:1px solid var(--color-border-strong);border-radius:8px;color:var(--color-text);text-decoration:none;';
     card.appendChild(adminLink);
   }
 
   const logoutLink = document.createElement('button');
   logoutLink.type = 'button';
   logoutLink.textContent = 'Log out';
-  logoutLink.style.cssText = 'display:block;margin:24px auto 0;background:none;border:none;color:#999;font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit;';
+  logoutLink.style.cssText = 'display:block;margin:24px auto 0;background:none;border:none;color:var(--color-text-muted);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit;';
   logoutLink.addEventListener('click', async () => {
     status.textContent = 'Logging out…';
-    status.style.color = '#999';
+    status.style.color = 'var(--color-text-muted)';
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
       clearSavedMusic(); // the music kept for reopening the app is this person's, and they have left
       location.href = '/login.html';
     } catch (err) {
       status.textContent = `Logout failed: ${err.message}`;
-      status.style.color = '#ff6b6b';
+      status.style.color = 'var(--color-danger)';
     }
   });
   card.appendChild(logoutLink);
@@ -261,7 +261,7 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
     }
     clearTimeout(confirmTimer);
     status.textContent = 'Logging out everywhere…';
-    status.style.color = '#999';
+    status.style.color = 'var(--color-text-muted)';
     try {
       const res = await fetch('/api/auth/logout-everywhere', { method: 'POST' });
       const data = await res.json().catch(() => ({}));
@@ -272,7 +272,7 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
       confirmTimer = null;
       logoutEverywhere.textContent = 'Log out on all devices';
       status.textContent = `Logout failed: ${err.message}`;
-      status.style.color = '#ff6b6b';
+      status.style.color = 'var(--color-danger)';
     }
   });
   card.appendChild(logoutEverywhere);
@@ -283,7 +283,7 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
 
   async function selectUser(user, pin) {
     status.textContent = 'Switching…';
-    status.style.color = '#999';
+    status.style.color = 'var(--color-text-muted)';
     try {
       const res = await fetch('/api/auth/switch-user', {
         method: 'POST',
@@ -296,11 +296,11 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
         location.reload();
       } else {
         status.textContent = data.error || 'Switch failed';
-        status.style.color = '#ff6b6b';
+        status.style.color = 'var(--color-danger)';
       }
     } catch (err) {
       status.textContent = `Switch failed: ${err.message}`;
-      status.style.color = '#ff6b6b';
+      status.style.color = 'var(--color-danger)';
     }
   }
 
@@ -316,7 +316,7 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
       for (const user of users) {
         const tile = document.createElement('button');
         tile.type = 'button';
-        tile.style.cssText = 'cursor:pointer;background:none;border:none;color:#eee;font-family:inherit;padding:0;';
+        tile.style.cssText = 'cursor:pointer;background:none;border:none;color:var(--color-text);font-family:inherit;padding:0;';
         tile.appendChild(makeAvatar(user.title, user.thumb, 72));
         const label = document.createElement('div');
         label.textContent = user.title;
@@ -338,7 +338,7 @@ function openSwitchUserOverlay({ adminAvailable, profiles = true, title: userTit
     })
     .catch((err) => {
       status.textContent = `Failed to load users: ${err.message}`;
-      status.style.color = '#ff6b6b';
+      status.style.color = 'var(--color-danger)';
     });
 }
 
@@ -362,7 +362,7 @@ async function copyText(text) {
 
 function showWatchTime(quota, updateBadge, accountId) {
   const dialog = document.createElement('dialog');
-  dialog.style.cssText = 'width:min(380px,90vw);padding:24px;background:#181818;color:#eee;border:1px solid #555;border-radius:14px;font-family:system-ui,sans-serif;';
+  dialog.style.cssText = 'width:min(380px,90vw);padding:24px;background:var(--color-surface-modal);color:var(--color-text);border:1px solid var(--color-border-mid);border-radius:14px;font-family:system-ui,sans-serif;';
   const title = document.createElement('h2');
   title.id = 'watchTimeTitle';
   title.textContent = 'Watch time left';
@@ -373,23 +373,23 @@ function showWatchTime(quota, updateBadge, accountId) {
   const close = document.createElement('button');
   close.type = 'button';
   close.textContent = 'Close';
-  close.style.cssText = 'background:#282828;color:#eee;border:1px solid #666;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;';
+  close.style.cssText = 'background:var(--color-surface-hover);color:var(--color-text);border:1px solid var(--color-border-strong);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;';
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   // The ID an administrator needs to add watch time or streams for this account.
   const idBox = document.createElement('div');
-  idBox.style.cssText = 'margin:0 0 20px;padding-top:16px;border-top:1px solid #444;';
+  idBox.style.cssText = 'margin:0 0 20px;padding-top:16px;border-top:1px solid var(--color-border);';
   const idLabel = document.createElement('div');
   idLabel.textContent = 'Your account ID';
-  idLabel.style.cssText = 'font-size:13px;color:#bbb;margin-bottom:8px;';
+  idLabel.style.cssText = 'font-size:13px;color:var(--color-text-4);margin-bottom:8px;';
   const idRow = document.createElement('div');
   idRow.style.cssText = 'display:flex;align-items:center;gap:10px;';
   const idText = document.createElement('code');
-  idText.style.cssText = 'flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow-x:auto;user-select:all;background:#0f0f0f;border:1px solid #444;border-radius:8px;padding:8px 10px;';
+  idText.style.cssText = 'flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow-x:auto;user-select:all;background:var(--color-bg-sunken);border:1px solid var(--color-border);border-radius:8px;padding:8px 10px;';
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.textContent = 'Copy';
-  copy.style.cssText = 'flex-shrink:0;background:#282828;color:#eee;border:1px solid #666;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;';
+  copy.style.cssText = 'flex-shrink:0;background:var(--color-surface-hover);color:var(--color-text);border:1px solid var(--color-border-strong);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;';
   let copyTimer = null;
   copy.addEventListener('click', async () => {
     const ok = await copyText(idText.textContent);
@@ -399,7 +399,7 @@ function showWatchTime(quota, updateBadge, accountId) {
   });
   const idHelp = document.createElement('div');
   idHelp.textContent = 'Post or send this to ask for more watch time or streams. It is safe to share: it is a code, not your account details.';
-  idHelp.style.cssText = 'font-size:12px;color:#999;margin-top:8px;';
+  idHelp.style.cssText = 'font-size:12px;color:var(--color-text-muted);margin-top:8px;';
   idRow.append(idText, copy);
   idBox.append(idLabel, idRow, idHelp);
   function showAccountId(id) {
@@ -448,7 +448,7 @@ export async function mountUserBadge(container, { prepend = true } = {}) {
   if (!user) return;
 
   const toolbar = document.createElement('div');
-  toolbar.style.cssText = 'display:flex;align-items:center;background:#222;border:1px solid #444;border-radius:20px;color:#eee;font-family:system-ui,sans-serif;';
+  toolbar.style.cssText = 'display:flex;align-items:center;background:var(--color-surface-raised);border:1px solid var(--color-border);border-radius:20px;color:var(--color-text);font-family:system-ui,sans-serif;';
   const badge = document.createElement('button');
   badge.id = 'userBadge';
   badge.type = 'button';
@@ -481,9 +481,9 @@ export async function mountUserBadge(container, { prepend = true } = {}) {
     quotaButton.type = 'button';
     quotaButton.title = 'Watch-time breakdown';
     quotaButton.setAttribute('aria-haspopup', 'dialog');
-    quotaButton.style.cssText = 'color:#ccc;font:inherit;font-size:11px;background:none;border:0;border-radius:0 20px 20px 0;min-height:36px;padding:0 12px;cursor:pointer;';
+    quotaButton.style.cssText = 'color:var(--color-text-3);font:inherit;font-size:11px;background:none;border:0;border-radius:0 20px 20px 0;min-height:36px;padding:0 12px;cursor:pointer;';
     const quotaLabel = document.createElement('span');
-    quotaLabel.style.cssText = 'border-left:1px solid #555;padding-left:10px;margin-left:-10px;';
+    quotaLabel.style.cssText = 'border-left:1px solid var(--color-border-mid);padding-left:10px;margin-left:-10px;';
     quotaButton.appendChild(quotaLabel);
     let quota = user.quota;
     const updateQuota = next => {

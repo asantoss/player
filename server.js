@@ -84,7 +84,7 @@ const recentlyMarked = createRecentlyMarked();
 const sourceFor = req => sessionSourceFor(req) || defaultSource;
 // Pages and endpoints anyone may load, signed in or not.
 const SIGN_IN_PAGES = new Set(['/login', '/login.html']);
-const PUBLIC_PATHS = new Set(['/login', '/login.html', '/safe-navigation.js', '/icons.js', '/favicon.svg', '/api/auth/sources', '/api/auth/setup']);
+const PUBLIC_PATHS = new Set(['/login', '/login.html', '/theme.css', '/safe-navigation.js', '/icons.js', '/favicon.svg', '/apple-touch-icon.png', '/api/auth/sources', '/api/auth/setup']);
 // Plugins may list pages and APIs of their own that work without signing in
 // (`publicPaths`, exact paths). They must not expose anything account-specific.
 const pluginPublicPaths = new Set(plugins.flatMap(plugin => (Array.isArray(plugin.publicPaths) ? plugin.publicPaths : [])
@@ -709,10 +709,10 @@ app.get('/vendor/hls.mjs', (_req, res) => {
   res.sendFile('node_modules/hls.js/dist/hls.mjs', { root: process.cwd() });
 });
 
-// Outside production the tab icon has its navy and yellow swapped, so a development
+// Outside production the tab icon has its navy and red swapped, so a development
 // copy is easy to tell from the real one in the tab strip.
 if (process.env.NODE_ENV !== 'production') {
-  const swapped = readFileSync('public/favicon.svg', 'utf8').replace(/#10254a|#ffc233/gi, color => (color.toLowerCase() === '#10254a' ? '#ffc233' : '#10254a'));
+  const swapped = readFileSync('public/favicon.svg', 'utf8').replace(/#0a1a3a|#ce1141/gi, color => (color.toLowerCase() === '#0a1a3a' ? '#CE1141' : '#0A1A3A'));
   app.get('/favicon.svg', (_req, res) => res.type('image/svg+xml').set('Cache-Control', 'no-cache').send(swapped));
 }
 

@@ -2,33 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#08142b">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FreeStuffCrazy Player — sign in with Emby</title>
+  <title>Santos Cloud Player — sign in with Emby</title>
+  <link rel="stylesheet" href="/theme.css">
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html, body { margin: 0; background: #111; color: #eee; font-family: -apple-system, system-ui, sans-serif; }
+    html, body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: -apple-system, system-ui, sans-serif; }
     body { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
     .card { text-align: center; width: 100%; max-width: 360px; padding: 32px; }
     h1 { font-size: 22px; margin: 0 0 8px; }
-    p { color: #999; font-size: 14px; margin: 0 0 12px; }
+    p { color: var(--color-text-muted); font-size: 14px; margin: 0 0 12px; }
     h1 + p { margin-bottom: 28px; }
     form { display: grid; gap: 12px; text-align: left; }
-    #back { background: none; border: none; color: #999; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 18px; min-height: 44px; width: auto; padding: 0 8px; }
-    label { display: grid; gap: 6px; font-size: 13px; color: #bbb; }
+    #back { background: none; border: none; color: var(--color-text-muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 18px; min-height: 44px; width: auto; padding: 0 8px; }
+    label { display: grid; gap: 6px; font-size: 13px; color: var(--color-text-4); }
     input {
-      background: #1c1c1c; color: #eee; border: 1px solid #444; border-radius: 6px;
+      background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 6px;
       padding: 12px; font-size: 16px; min-height: 44px;
     }
     button {
-      background: #52b54b; color: #fff; border: none; border-radius: 8px;
+      background: var(--brand-emby); color: var(--color-text-strong); border: none; border-radius: 8px;
       padding: 14px 28px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; min-height: 48px;
     }
     button:disabled { opacity: 0.6; cursor: default; }
-    a { color: #999; font-size: 13px; display: inline-block; margin-top: 18px; min-height: 44px; line-height: 44px; }
-    #status { margin-top: 18px; font-size: 13px; color: #999; min-height: 18px; }
-    #status.error { color: #ff6b6b; }
+    a { color: var(--color-text-muted); font-size: 13px; display: inline-block; margin-top: 18px; min-height: 44px; line-height: 44px; }
+    #status { margin-top: 18px; font-size: 13px; color: var(--color-text-muted); min-height: 18px; }
+    #status.error { color: var(--color-danger); }
   </style>
 </head>
 <body>

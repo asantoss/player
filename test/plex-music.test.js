@@ -197,7 +197,7 @@ test('the player shows a track as a music player: cover, the album\'s queue with
   assert.match(page, /id="musicQueueList"/);
   assert.match(page, /if \(item\.type === 'track'\) \{\s+showMusicTrack\(item, \{ initial: true \}\);/);
   assert.match(page, /function showMusicTrack\(item, \{ initial = false \} = \{\}\) \{\s+isMusic = true;/);
-  assert.match(page, /\.q\.current button \{ background: rgba\(8, 120, 230, \.3\)/, 'the playing track is highlighted');
+  assert.match(page, /\.q\.current button \{ background: color-mix\(in srgb, var\(--player-accent\) 30%, transparent\)/, 'the playing track is highlighted');
   assert.match(page, /\.q\.played button \{ opacity: \.5; \}/, 'earlier tracks are dimmed');
   assert.match(page, /api\/library\/season\/\$\{encodeURIComponent\(albumId\)\}\/episodes/, 'the queue is the album, read through the same call as an album screen');
   assert.match(page, /keepControlsUp = true;\s+showOverlay\(\);/, 'the controls stay up');
@@ -375,7 +375,7 @@ test('choosing a track draws the music screen at once from the saved queue, so t
   for (const drawn of ["$('musicCoverImg')", "$('musicCoverTitle')", "$('musicQueueList')", "$('musicCover').hidden = false", "'prevTrackBtn', 'nextTrackBtn', 'shuffleBtn', 'repeatBtn'"]) assert.ok(early.includes(drawn), drawn);
   assert.match(early, /textContent = /, 'text, never markup');
   assert.doesNotMatch(early, /innerHTML/);
-  assert.match(page, /html\.music, html\.music body \{ background: #111; \}/, 'the browse page\'s dark, not black');
+  assert.match(page, /html\.music, html\.music body \{ background: var\(--color-bg\); \}/, 'the browse page\'s dark, not black');
   // The key the early script reads is the same one the queue is saved under.
   const queue = readFileSync(new URL('../public/music-queue.js', import.meta.url), 'utf8');
   assert.match(queue, /const KEY = 'freeStuffCrazyPlayer\.queue';/);
@@ -577,7 +577,7 @@ test('an artist whose albums are all compilations, singles or the like still lis
 
 test('the current lyric line is marked by colour alone, which is cheap for an older car to draw', () => {
   const page = readFileSync(new URL('../public/canvas2.html', import.meta.url), 'utf8');
-  assert.match(page, /#lyricLines\.timed li\.active \{ color: #fff; \}/);
+  assert.match(page, /#lyricLines\.timed li\.active \{ color: var\(--color-text-strong\); \}/);
   assert.doesNotMatch(page, /#lyricLines\.timed li[^{]*\{[^}]*(font-weight|transform)/);
 });
 
@@ -593,8 +593,8 @@ test('music reads ahead, several segments at once at every quality, so the car i
 
 test('the queue title is light enough to read on the dark panel', () => {
   const html = readFileSync(new URL('../public/canvas2.html', import.meta.url), 'utf8');
-  assert.match(html, /#musicQueueAlbum \{[^}]*color: #e8e8ea;/);
-  assert.match(html, /#musicCoverTitle \{[^}]*color: #f4f4f6;/);
+  assert.match(html, /#musicQueueAlbum \{[^}]*color: var\(--player-text\);/);
+  assert.match(html, /#musicCoverTitle \{[^}]*color: var\(--player-text-bright\);/);
 });
 
 test('the minimized bar shows the time and the play button follows what the player means to do', () => {
@@ -789,7 +789,7 @@ test('banners sit above the music screen and are solid', () => {
   const html = readFileSync(new URL('../public/canvas2.html', import.meta.url), 'utf8');
   const banner = html.match(/#resumeBanner \{[^}]*\}/)[0];
   assert.match(banner, /z-index: 6;/);
-  assert.match(banner, /background: #0a84ff;/);
+  assert.match(banner, /background: var\(--color-progress\);/);
 });
 
 test('two failures reported together reload the page once', () => {

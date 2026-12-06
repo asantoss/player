@@ -2,56 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#08142b">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FreeStuffCrazy Player — sign in</title>
+  <title>Santos Cloud Player — sign in</title>
+  <link rel="stylesheet" href="/theme.css">
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body {
-      margin: 0; background: #111; color: #eee;
+      margin: 0; background: var(--color-bg); color: var(--color-text);
       font-family: -apple-system, system-ui, sans-serif;
     }
     body { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
     .card { text-align: center; max-width: 360px; padding: 32px; transition: max-width 0.2s ease; }
     .card.wide { width: min(960px, 92vw); max-width: min(960px, 92vw); }
     h1 { font-size: 22px; margin: 0 0 8px; }
-    .brandLink { display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 700; }
+    .brandLink { display: flex; align-items: center; justify-content: center; color: var(--color-text-strong); text-decoration: none; font-weight: 700; }
     .brandLink:hover, .brandLink:focus-visible { text-decoration: underline; }
-    .brandLogoImg { width: 200px; height: auto; }
-    .brandPlayerSuffix { margin-left: 10px; }
-    .brandFallback { display: none; white-space: nowrap; }
-    .brandCrazy { color: #ffc233; }
-    p { color: #999; font-size: 14px; margin: 0 0 28px; }
+    .brandPlayerSuffix { margin-left: 8px; color: var(--color-accent); font-weight: 600; }
+    .brandMark { width: 36px; height: 36px; border-radius: 9px; margin-right: 10px; flex-shrink: 0; }
+    .brandName { white-space: nowrap; }
+    p { color: var(--color-text-muted); font-size: 14px; margin: 0 0 28px; }
     .signIn {
-      background: #e5a00d; color: #111; border: none; border-radius: 8px;
+      background: var(--brand-plex); color: var(--brand-plex-ink); border: none; border-radius: 8px;
       padding: 14px 28px; font-size: 16px; font-weight: 700; cursor: pointer;
       width: 100%; min-height: 48px;
     }
     .signIn + .signIn { margin-top: 12px; }
     /* Jellyfin's brand gradient, purple to blue. */
-    .signIn.jellyfin { background: #aa5cc3 linear-gradient(90deg, #aa5cc3, #00a4dc); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+    .signIn.jellyfin { background: var(--brand-jellyfin-a) linear-gradient(90deg, var(--brand-jellyfin-a), var(--brand-jellyfin-b)); color: var(--color-text-strong); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
     /* Emby's brand green. */
-    .signIn.emby { background: #52b54b; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+    .signIn.emby { background: var(--brand-emby); color: var(--color-text-strong); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
     a.signIn.other { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
     .signIn:disabled { opacity: 0.6; cursor: default; }
     #jellyfinStep p { margin: 12px 0; }
     .jellyfinForm { display: grid; gap: 12px; text-align: left; }
-    .jellyfinForm label { display: grid; gap: 6px; font-size: 13px; color: #bbb; }
-    .jellyfinForm .help { margin: 0; font-size: 13px; color: #bbb; }
-    .jellyfinForm .help a { color: #6db3ff; }
+    .jellyfinForm label { display: grid; gap: 6px; font-size: 13px; color: var(--color-text-4); }
+    .jellyfinForm .help { margin: 0; font-size: 13px; color: var(--color-text-4); }
+    .jellyfinForm .help a { color: var(--color-link); }
     .jellyfinForm input {
-      background: #1c1c1c; color: #eee; border: 1px solid #444; border-radius: 6px;
+      background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 6px;
       padding: 12px; font-size: 16px; min-height: 44px;
     }
-    .textButton { background: none; border: none; color: #999; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 18px; min-height: 44px; }
-    #status { margin-top: 18px; font-size: 13px; color: #999; min-height: 18px; }
-    #status.error { color: #ff6b6b; }
+    .textButton { background: none; border: none; color: var(--color-text-muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 18px; min-height: 44px; }
+    #status { margin-top: 18px; font-size: 13px; color: var(--color-text-muted); min-height: 18px; }
+    #status.error { color: var(--color-danger); }
     #setupError {
-      text-align: left; background: #2a1414; color: #ffb3b3; border: 1px solid #7a2e2e; border-radius: 8px;
+      text-align: left; background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error-border); border-radius: 8px;
       padding: 12px 14px; margin: 0 0 20px; font-size: 13px; line-height: 1.45;
     }
-    #setupError strong { color: #fff; display: block; margin-bottom: 4px; }
+    #setupError strong { color: var(--color-text-strong); display: block; margin-bottom: 4px; }
     #setupError ul { margin: 0; padding-left: 18px; }
 
     #userPicker { display: none; }
@@ -62,21 +62,21 @@
       margin-top: 8px;
     }
     .userTile {
-      cursor: pointer; background: none; border: none; color: #eee;
+      cursor: pointer; background: none; border: none; color: var(--color-text);
       font-family: inherit; padding: 0;
     }
     .userTile img, .userTile .avatarFallback {
       width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin: 0 auto 8px;
-      background: #333; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700;
+      background: var(--color-border-subtle); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700;
     }
     .userTile .title { font-size: 13px; line-height: 1.3; word-break: break-word; }
     #pinForm { display: none; margin-top: 20px; }
     #pinInput {
-      background: #1c1c1c; color: #eee; border: 1px solid #444; border-radius: 6px;
+      background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 6px;
       padding: 10px 12px; font-size: 18px; width: 120px; text-align: center; letter-spacing: 4px;
     }
     #pinForm button {
-      background: #ffc233; color: #111; border: none; border-radius: 6px;
+      background: var(--color-accent); color: var(--color-on-accent); border: none; border-radius: 6px;
       padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; margin-left: 8px;
     }
 
@@ -84,36 +84,35 @@
     #serverList { display: grid; gap: 10px; margin-top: 8px; text-align: left; }
     .serverRow {
       display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; width: 100%;
-      background: #1c1c1c; color: #eee; border: 1px solid #444; border-radius: 10px;
+      background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 10px;
       padding: 12px 14px; font-family: inherit; cursor: pointer; text-align: left;
     }
-    .serverRow:hover:not(:disabled), .serverRow:focus-visible { border-color: #ffc233; outline: none; }
+    .serverRow:hover:not(:disabled), .serverRow:focus-visible { border-color: var(--color-accent); outline: none; }
     .serverRow:disabled { opacity: 0.5; cursor: default; }
     .serverRow .name { font-size: 16px; font-weight: 600; word-break: break-word; }
-    .serverRow .who { grid-column: 1; font-size: 12px; color: #999; }
-    .serverRow .state { grid-row: 1 / span 2; grid-column: 2; font-size: 12px; color: #6fcf97; white-space: nowrap; }
-    .serverRow .state.offline { color: #ff9a9a; }
-    .serverRow .state.slow { color: #f2c94c; }
-    #rememberServer { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; font-size: 13px; color: #bbb; cursor: pointer; }
+    .serverRow .who { grid-column: 1; font-size: 12px; color: var(--color-text-muted); }
+    .serverRow .state { grid-row: 1 / span 2; grid-column: 2; font-size: 12px; color: var(--color-online); white-space: nowrap; }
+    .serverRow .state.offline { color: var(--color-offline); }
+    .serverRow .state.slow { color: var(--color-relay); }
+    #rememberServer { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; font-size: 13px; color: var(--color-text-4); cursor: pointer; }
     #linkStep { display: none; }
     #linkStep p { margin: 12px 0; }
     #linkQr { width: min(222px, 60vw); height: auto; image-rendering: pixelated; }
     #linkCode, #jellyfinCode {
       font-size: 36px; font-weight: 700; letter-spacing: 6px; font-family: ui-monospace, monospace;
-      background: #1c1c1c; border: 1px solid #444; border-radius: 8px;
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px;
       padding: 16px; margin: 6px 0 18px;
     }
     #credit { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px; }
-    #credit a { color: #9a9aa3; text-decoration: none; }
-    #credit a:hover, #credit a:focus-visible { color: #fff; text-decoration: underline; }
+    #credit a { color: var(--color-text-credit); text-decoration: none; }
+    #credit a:hover, #credit a:focus-visible { color: var(--color-text-strong); text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="card" id="card">
-    <h1><a class="brandLink" href="https://freestuffcrazy.com">
-      <img class="brandLogoImg" src="https://freestuffcrazy.com/icons/freestuffcrazy-logo.svg" alt="FreeStuffCrazy">
-      <span class="brandPlayerSuffix">Player</span>
-      <span class="brandFallback">FreeStuff<span class="brandCrazy">CRAZY</span> Player</span>
+    <h1><a class="brandLink" href="https://home.alexsantos.dev">
+      <img class="brandMark" src="/favicon.svg" alt="" width="36" height="36">
+      <span class="brandName">Santos Cloud</span><span class="brandPlayerSuffix">Player</span>
     </a></h1>
     <div id="setupError" role="alert" hidden>
       <strong>This server isn't set up correctly.</strong>
@@ -177,18 +176,6 @@
     import { safeReturnPath } from "/safe-navigation.js";
     import { iconEl } from "/icons.js";
 
-    // CSP blocks inline onerror attributes, so wire the brand logo's
-    // fallback here instead; also covers the image having already
-    // failed before this (deferred) script runs.
-    document.querySelectorAll('.brandLogoImg').forEach((img) => {
-      const showFallback = () => {
-        img.nextElementSibling?.remove();
-        img.parentElement.querySelector('.brandFallback').style.display = 'inline';
-        img.remove();
-      };
-      if (img.complete && img.naturalWidth === 0) showFallback();
-      else img.addEventListener('error', showFallback, { once: true });
-    });
     const signInStep = document.getElementById('signInStep');
     const signInBtn = document.getElementById('signInBtn');
     const linkStep = document.getElementById('linkStep');

@@ -2,39 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#08142b">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FreeStuffCrazy Player</title>
+  <title>Santos Cloud Player</title>
+  <link rel="stylesheet" href="/theme.css">
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    html, body { margin: 0; height: 100%; background: var(--color-black); overflow: hidden; }
     /* Music is not a picture on black: it is the browse page's own dark, so moving to a track does not flash. */
-    html.music, html.music body { background: #111; }
+    html.music, html.music body { background: var(--color-bg); }
     canvas, #standardVideo {
       display: block;
       width: 100vw;
       height: 100vh;
       object-fit: contain;
-      background: #000;
+      background: var(--color-black);
     }
     [hidden] { display: none !important; }
     #settingsBtn { margin-left: auto; }
     #playbackSettings {
-      color: #fff; background: #202126; border: 1px solid #45464c;
+      color: var(--color-text-strong); background: var(--player-surface); border: 1px solid var(--player-border);
       border-radius: 16px; padding: 24px; width: min(420px, calc(100vw - 32px));
       font-family: -apple-system, system-ui, sans-serif;
     }
     #playbackSettings::backdrop { background: rgba(0,0,0,.6); }
     #playbackSettings h2 { margin: 0 0 18px; font-size: 21px; }
     /* Each setting is one block: its label, its control, then what it means. */
-    #playbackSettings .field { padding-top: 18px; margin-top: 18px; border-top: 1px solid #3a3b42; }
+    #playbackSettings .field { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--player-divider); }
     #playbackSettings .field:first-of-type { padding-top: 0; margin-top: 0; border-top: 0; }
     #playbackSettings label, #playbackSettings h3 { display: block; margin: 0 0 8px; font-size: 15px; font-weight: 600; }
-    #playbackSettings .status { margin: 10px 0 0; font-size: 14px; color: #fff; }
-    #playbackSettings .hint { margin: 6px 0 0; font-size: 13px; color: #a3a3ad; }
-    #playbackSettings .note { margin: 18px 0 0; font-size: 12px; color: #8b8b95; }
+    #playbackSettings .status { margin: 10px 0 0; font-size: 14px; color: var(--color-text-strong); }
+    #playbackSettings .hint { margin: 6px 0 0; font-size: 13px; color: var(--player-text-dim); }
+    #playbackSettings .note { margin: 18px 0 0; font-size: 12px; color: var(--player-text-muted); }
     #playbackSettings p:empty { display: none; }
-    #playbackSettings select { width: 100%; padding: 12px; font-size: 16px; color: white; background: #303138; border: 1px solid #777; border-radius: 8px; }
+    #playbackSettings select { width: 100%; padding: 12px; font-size: 16px; color: white; background: var(--player-surface-2); border: 1px solid var(--color-border-stronger); border-radius: 8px; }
     #playbackSettings [hidden], #nextActions [hidden] { display: none; }
     #nextActions {
       position: fixed; right: 20px; bottom: 112px; z-index: 4;
@@ -43,22 +44,22 @@
     #nextActions button {
       display: flex; align-items: center; gap: 8px;
       min-height: 52px; padding: 0 22px; border: 0; border-radius: 10px;
-      color: #fff; font: 600 17px -apple-system, system-ui, sans-serif;
+      color: var(--color-text-strong); font: 600 17px -apple-system, system-ui, sans-serif;
       box-shadow: 0 4px 16px rgba(0,0,0,.5); cursor: pointer; pointer-events: auto;
     }
-    #playNextBtn { background: #0878e6; font-variant-numeric: tabular-nums; }
+    #playNextBtn { background: var(--player-accent); font-variant-numeric: tabular-nums; }
     /* While counting down, hold the width so the shrinking number cannot nudge the buttons. */
     #playNextBtn.counting span:first-child { min-width: 16ch; }
-    #playNextBtn:active { background: #0668c8; }
-    #cancelNextBtn { background: #41434c; }
-    #cancelNextBtn:active { background: #565963; }
+    #playNextBtn:active { background: var(--player-accent-active); }
+    #cancelNextBtn { background: var(--player-control); }
+    #cancelNextBtn:active { background: var(--player-control-active); }
     #playNextBtn svg { width: 24px; height: 24px; fill: currentColor; }
     #playbackSettings p { line-height: 1.45; }
-    #settingsError { margin: 10px 0 0; font-size: 14px; color: #ffbdad; }
+    #settingsError { margin: 10px 0 0; font-size: 14px; color: var(--player-error-text); }
     .settingsActions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
-    .settingsActions button { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px; color: white; background: #41434c; font-size: 15px; cursor: pointer; }
-    #applyPlayback { background: #0878e6; }
-    #dimLayer { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+    .settingsActions button { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px; color: white; background: var(--player-control); font-size: 15px; cursor: pointer; }
+    #applyPlayback { background: var(--player-accent); }
+    #dimLayer { position: fixed; inset: 0; background: var(--color-black); opacity: 0; pointer-events: none; }
     /* Dim darkens the picture behind the bars. Music has no picture, and its screen sits above everything, so dimming
        only what is behind it left the panels bright inside a dark box: there it dims the whole screen. */
     body:has(#musicCover:not([hidden])) #dimLayer { z-index: 5; }
@@ -70,38 +71,38 @@
     /* min-height: 0 down the chain is what lets the lyrics and the queue scroll inside the space they have,
        instead of growing past it and running under the controls. */
     #musicNow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-width: 0; min-height: 0; }
-    #musicCoverImg { width: min(46vh, 34vw); height: min(46vh, 34vw); object-fit: cover; border-radius: 10px; background: #222; box-shadow: 0 12px 48px rgba(0, 0, 0, .6); }
+    #musicCoverImg { width: min(46vh, 34vw); height: min(46vh, 34vw); object-fit: cover; border-radius: 10px; background: var(--color-surface-raised); box-shadow: 0 12px 48px rgba(0, 0, 0, .6); }
     #musicCoverText { text-align: center; max-width: 100%; }
-    #musicCoverTitle { color: #f4f4f6; font: 700 clamp(20px, 3.2vh, 32px) -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
+    #musicCoverTitle { color: var(--player-text-bright); font: 700 clamp(20px, 3.2vh, 32px) -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
     #musicCoverSub a { color: inherit; text-decoration: none; pointer-events: auto; border-bottom: 1px solid transparent; }
-    #musicCoverSub a:hover, #musicCoverSub a:focus-visible { color: #fff; border-bottom-color: currentColor; outline: none; }
-    #musicCoverSub { margin-top: 6px; color: #aaa; font: 500 clamp(15px, 2.2vh, 21px) -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
+    #musicCoverSub a:hover, #musicCoverSub a:focus-visible { color: var(--color-text-strong); border-bottom-color: currentColor; outline: none; }
+    #musicCoverSub { margin-top: 6px; color: var(--color-text-5); font: 500 clamp(15px, 2.2vh, 21px) -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
     #musicQueue { display: flex; flex-direction: column; min-height: 0; background: rgba(255, 255, 255, .06); border-radius: 14px; overflow: hidden; pointer-events: auto; }
     #musicQueueHead { padding: 16px 22px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
-    #musicQueueLabel { color: #8a8d98; font: 600 12px -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-    #musicQueueAlbum { margin-top: 3px; color: #e8e8ea; font: 700 clamp(16px, 2.4vh, 22px) -apple-system, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #musicQueueLabel { color: var(--player-text-muted); font: 600 12px -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    #musicQueueAlbum { margin-top: 3px; color: var(--player-text); font: 700 clamp(16px, 2.4vh, 22px) -apple-system, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #musicQueueList { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
-    .q button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 14px; border: 0; border-left: 4px solid transparent; border-radius: 8px; background: transparent; color: #e8e8ea; font: 500 clamp(15px, 2.3vh, 20px) -apple-system, system-ui, sans-serif; text-align: left; cursor: pointer; }
+    .q button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 14px; border: 0; border-left: 4px solid transparent; border-radius: 8px; background: transparent; color: var(--player-text); font: 500 clamp(15px, 2.3vh, 20px) -apple-system, system-ui, sans-serif; text-align: left; cursor: pointer; }
     .q button:hover, .q button:focus-visible { background: rgba(255, 255, 255, .08); outline: none; }
-    .q .qNum { color: #8a8d98; text-align: center; font-variant-numeric: tabular-nums; }
+    .q .qNum { color: var(--player-text-muted); text-align: center; font-variant-numeric: tabular-nums; }
     .q .qName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .q .qArtist { display: block; color: #8a8d98; font-size: .78em; font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
-    .q .qLen { color: #8a8d98; font-variant-numeric: tabular-nums; }
+    .q .qArtist { display: block; color: var(--player-text-muted); font-size: .78em; font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+    .q .qLen { color: var(--player-text-muted); font-variant-numeric: tabular-nums; }
     .q.played button { opacity: .5; }
-    .q.current button { background: rgba(8, 120, 230, .3); border-left-color: #4aa3ff; font-weight: 700; color: #fff; opacity: 1; }
-    .q.current .qNum { color: #4aa3ff; }
+    .q.current button { background: color-mix(in srgb, var(--player-accent) 30%, transparent); border-left-color: var(--player-accent-light); font-weight: 700; color: var(--color-text-strong); opacity: 1; }
+    .q.current .qNum { color: var(--player-accent-light); }
     .q.current .qNum svg { width: 20px; height: 20px; }
-    .q.current .qArtist, .q.current .qLen { color: #b9d9ff; }
-    #musicQueueEmpty { padding: 24px; color: #8a8d98; text-align: center; }
+    .q.current .qArtist, .q.current .qLen { color: var(--player-accent-text); }
+    #musicQueueEmpty { padding: 24px; color: var(--player-text-muted); text-align: center; }
     /* A queue of films: the same list as music's, over the right of the picture, above the controls. */
-    #videoQueue { position: fixed; z-index: 5; right: 12px; top: 64px; bottom: 124px; width: min(400px, 42vw); display: flex; flex-direction: column; min-height: 0; background: rgba(20, 20, 24, .92); border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; overflow: hidden; }
+    #videoQueue { position: fixed; z-index: 5; right: 12px; top: 64px; bottom: 124px; width: min(400px, 42vw); display: flex; flex-direction: column; min-height: 0; background: color-mix(in srgb, var(--color-bg) 92%, transparent); border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; overflow: hidden; }
     #videoQueue[hidden] { display: none; }
     #videoQueueHead { padding: 14px 20px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
-    #videoQueueLabel { color: #8a8d98; font: 600 12px -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-    #videoQueueName { margin-top: 3px; color: #e8e8ea; font: 700 clamp(16px, 2.4vh, 20px) -apple-system, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #videoQueueLabel { color: var(--player-text-muted); font: 600 12px -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    #videoQueueName { margin-top: 3px; color: var(--player-text); font: 700 clamp(16px, 2.4vh, 20px) -apple-system, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #videoQueueList { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
     #videoQueueList .q .qName { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    #videoQueueList .qNote { padding: 10px 14px; color: #8a8d98; text-align: center; font: 500 13px -apple-system, system-ui, sans-serif; }
+    #videoQueueList .qNote { padding: 10px 14px; color: var(--player-text-muted); text-align: center; font: 500 13px -apple-system, system-ui, sans-serif; }
     /* Lyrics take the cover's place: the cover shrinks to a small header above them and the tracks stay where they are. */
     #musicNowHead { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 100%; }
     #musicLyrics { display: none; flex: 1; align-self: stretch; flex-direction: column; min-height: 0; background: rgba(255, 255, 255, .06); border-radius: 14px; overflow: hidden; pointer-events: auto; }
@@ -112,23 +113,23 @@
     #musicCover.showLyrics #musicLyrics { display: flex; }
     #musicLyricsHead { display: flex; align-items: center; gap: 12px; padding: 14px 22px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
     #musicLyricsTitle { flex: 1; min-width: 0; }
-    #musicLyricsLabel { color: #8a8d98; font: 600 12px -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-    #musicLyricsSource { margin-top: 3px; font: 600 clamp(14px, 2vh, 18px) -apple-system, system-ui, sans-serif; color: #ddd; }
-    #musicLyricsVersion { display: flex; align-items: center; gap: 6px; color: #aaa; font: 500 13px -apple-system, system-ui, sans-serif; }
-    #musicLyricsVersion button { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 8px; min-width: 40px; min-height: 40px; font-size: 18px; cursor: pointer; }
+    #musicLyricsLabel { color: var(--player-text-muted); font: 600 12px -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    #musicLyricsSource { margin-top: 3px; font: 600 clamp(14px, 2vh, 18px) -apple-system, system-ui, sans-serif; color: var(--color-text-2); }
+    #musicLyricsVersion { display: flex; align-items: center; gap: 6px; color: var(--color-text-5); font: 500 13px -apple-system, system-ui, sans-serif; }
+    #musicLyricsVersion button { background: rgba(255, 255, 255, .12); color: var(--color-text-strong); border: 0; border-radius: 8px; min-width: 40px; min-height: 40px; font-size: 18px; cursor: pointer; }
     #musicLyricsVersion[hidden] { display: none; }
     #lyricLines { list-style: none; margin: 0; padding: 14px 22px 40px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
-    #lyricLines li { padding: 5px 0; color: #e8e8ea; font: 500 clamp(18px, 3vh, 28px)/1.35 -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
+    #lyricLines li { padding: 5px 0; color: var(--player-text); font: 500 clamp(18px, 3vh, 28px)/1.35 -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
     #lyricLines li.gap { height: .8em; padding: 0; }
     /* The current line changes by colour alone: bolding or scaling it would lay the text out again every few seconds,
        which an older car's processor shows as a hitch. */
-    #lyricLines.timed li { color: #8a8d98; transition: color .25s; cursor: pointer; }
-    #lyricLines.timed li.past { color: #6b6e78; }
-    #lyricLines.timed li.active { color: #fff; }
-    #lyricsMessage { padding: 28px 22px; color: #8a8d98; text-align: center; font: 500 16px -apple-system, system-ui, sans-serif; }
+    #lyricLines.timed li { color: var(--player-text-muted); transition: color .25s; cursor: pointer; }
+    #lyricLines.timed li.past { color: var(--player-text-faint); }
+    #lyricLines.timed li.active { color: var(--color-text-strong); }
+    #lyricsMessage { padding: 28px 22px; color: var(--player-text-muted); text-align: center; font: 500 16px -apple-system, system-ui, sans-serif; }
     #lyricsBtn[hidden], #shuffleBtn[hidden], #repeatBtn[hidden], #queueBtn[hidden] { display: none; }
-    #shuffleBtn[aria-pressed="true"], #repeatBtn[aria-pressed="true"] { background: #0878e6; }
-    #lyricsBtn[aria-pressed="true"], #queueBtn[aria-pressed="true"] { background: #0878e6; }
+    #shuffleBtn[aria-pressed="true"], #repeatBtn[aria-pressed="true"] { background: var(--player-accent); }
+    #lyricsBtn[aria-pressed="true"], #queueBtn[aria-pressed="true"] { background: var(--player-accent); }
     #prevTrackBtn[hidden], #nextTrackBtn[hidden] { display: none; }
     /* A tall or narrow screen puts the list under the cover. */
     @media (max-aspect-ratio: 1/1), (max-width: 800px) {
@@ -154,27 +155,27 @@
       position: absolute; right: 20px; bottom: calc(100% - 8px);
       display: flex; flex-direction: column; gap: 10px;
       width: min(380px, calc(100vw - 40px)); padding: 12px 16px;
-      color: #fff; background: rgba(32,33,38,.95); border: 1px solid #45464c; border-radius: 12px;
+      color: var(--color-text-strong); background: color-mix(in srgb, var(--player-surface) 95%, transparent); border: 1px solid var(--player-border); border-radius: 12px;
       font-family: -apple-system, system-ui, sans-serif;
     }
     .pictureRow { display: flex; align-items: center; gap: 14px; }
     .pictureRow label { width: 3em; font-size: 14px; }
-    #dimPanel input { flex: 1; min-width: 0; height: 32px; accent-color: #0a84ff; cursor: pointer; }
+    #dimPanel input { flex: 1; min-width: 0; height: 32px; accent-color: var(--color-progress); cursor: pointer; }
     .pictureValue { min-width: 3.2em; text-align: right; font-size: 14px; font-weight: 600; }
     #controls #dimPanel button { width: auto; height: 44px; padding: 0 16px; font-size: 15px; flex: 1; }
-    #controls #dimPanel button[aria-pressed="true"] { background: #0878e6; }
+    #controls #dimPanel button[aria-pressed="true"] { background: var(--player-accent); }
     #controls #dimPanel button:disabled { opacity: .45; cursor: default; }
     #dimBtn[aria-expanded="true"], #ccBtn[aria-expanded="true"] { background: rgba(255,255,255,.3) !important; }
-    #ccBtn[aria-pressed="true"] { background: #0878e6 !important; }
+    #ccBtn[aria-pressed="true"] { background: var(--player-accent) !important; }
     #ccBtn[hidden], #ccPanel[hidden] { display: none; }
     #ccPanel { max-height: min(60vh, 420px); overflow-y: auto; }
     #controls #ccPanel button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 44px; padding: 8px 16px; font-size: 15px; text-align: left; }
-    #controls #ccPanel button[aria-checked="true"] { background: #0878e6; }
+    #controls #ccPanel button[aria-checked="true"] { background: var(--player-accent); }
     #ccPanel .ccNote { font-size: 12px; opacity: .75; white-space: nowrap; }
-    #ccStatus { margin: 0; font-size: 13px; color: #ffbdad; min-height: 0; }
+    #ccStatus { margin: 0; font-size: 13px; color: var(--player-error-text); min-height: 0; }
     #ccStatus:empty { display: none; }
     #soundSection[hidden] { display: none; }
-    #soundSection button { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px; color: white; background: #41434c; font-size: 15px; cursor: pointer; }
+    #soundSection button { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 8px; color: white; background: var(--player-control); font-size: 15px; cursor: pointer; }
     #soundSection button:disabled { opacity: .45; cursor: default; }
     #applyPlayback:disabled { opacity: .45; cursor: default; }
     #stillImage {
@@ -182,7 +183,7 @@
       width: 100vw;
       height: 100vh;
       object-fit: contain;
-      background: #000;
+      background: var(--color-black);
     }
 
     #overlay {
@@ -218,7 +219,7 @@
     }
     #controls button {
       background: rgba(255,255,255,0.12);
-      color: #fff;
+      color: var(--color-text-strong);
       border: none;
       border-radius: 8px;
       width: 44px;
@@ -236,7 +237,7 @@
       height: 22px;
       box-sizing: border-box;
       border: 3px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
+      border-top-color: var(--color-text-strong);
       border-radius: 50%;
       vertical-align: middle;
       animation: playSpin 0.8s linear infinite;
@@ -245,12 +246,12 @@
     /* A skip button turns to a spinner from the tap until the next track is under way, so a slow moment is not tapped twice. */
     #controls button.skipping { position: relative; pointer-events: none; }
     #controls button.skipping > * { visibility: hidden; }
-    #controls button.skipping::after { content: ''; position: absolute; left: calc(50% - 11px); top: calc(50% - 11px); width: 22px; height: 22px; box-sizing: border-box; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: playSpin 0.8s linear infinite; }
+    #controls button.skipping::after { content: ''; position: absolute; left: calc(50% - 11px); top: calc(50% - 11px); width: 22px; height: 22px; box-sizing: border-box; border: 3px solid rgba(255,255,255,0.3); border-top-color: var(--color-text-strong); border-radius: 50%; animation: playSpin 0.8s linear infinite; }
     @media (prefers-reduced-motion: reduce) { #controls button.skipping::after { animation-duration: 2s; } }
     @media (prefers-reduced-motion: reduce) { #playPauseBtn .spinner { animation-duration: 2s; } }
 
-    #seekBar { flex: 1; accent-color: #0a84ff; height: 24px; cursor: pointer; }
-    #timeLabel { color: #fff; font-family: monospace; font-size: 13px; flex-shrink: 0; font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; }
+    #seekBar { flex: 1; accent-color: var(--color-progress); height: 24px; cursor: pointer; }
+    #timeLabel { color: var(--color-text-strong); font-family: monospace; font-size: 13px; flex-shrink: 0; font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; }
     /* Below desktop widths (a Tesla's screen included) a queue's buttons and captions do not all fit beside the seek
        bar, so the seek bar and the time take a row of their own above the buttons. */
     @media (max-width: 1100px) {
@@ -272,8 +273,8 @@
       border-radius: 8px;
     }
     #timeLabel.live-indicator .ico { width: 20px; height: 20px; vertical-align: 0; }
-    #timeLabel.live-active { color: #ff3b30; background: rgba(255,255,255,0.12); }
-    #timeLabel.live-paused { color: #ffcc00; background: rgba(255,255,255,0.12); }
+    #timeLabel.live-active { color: var(--player-live); background: rgba(255,255,255,0.12); }
+    #timeLabel.live-paused { color: var(--player-warn); background: rgba(255,255,255,0.12); }
 
     #resumeBanner {
       position: fixed;
@@ -282,8 +283,8 @@
       visibility: hidden;
       left: 50%;
       transform: translateX(-50%);
-      background: #0a84ff;
-      color: #fff;
+      background: var(--color-progress);
+      color: var(--color-text-strong);
       font-family: -apple-system, system-ui, sans-serif;
       font-size: 14px;
       font-weight: 600;
@@ -306,8 +307,8 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 3;
-      background: #0a84ff;
-      color: #fff;
+      background: var(--color-progress);
+      color: var(--color-text-strong);
       border: none;
       border-radius: 14px;
       padding: 20px 32px;
@@ -329,7 +330,7 @@
       z-index: 3;
     }
     #backLink {
-      color: #fff;
+      color: var(--color-text-strong);
       text-decoration: none;
       font-family: -apple-system, system-ui, sans-serif;
       font-size: 14px;
@@ -342,7 +343,7 @@
       min-width: 0;
       text-align: center;
       align-self: center;
-      color: #fff;
+      color: var(--color-text-strong);
       font-family: -apple-system, system-ui, sans-serif;
       font-size: 15px;
       font-weight: 600;
@@ -355,7 +356,7 @@
     #topBarRight { display: flex; gap: 8px; align-items: center; }
     #watchedControls { display: flex; gap: 8px; }
     #topBarRight button, #watchedControls button {
-      color: #fff;
+      color: var(--color-text-strong);
       font-family: -apple-system, system-ui, sans-serif;
       font-size: 13px;
       background: rgba(0,0,0,0.5);
@@ -368,7 +369,7 @@
     /* Only shown when a quota plugin reports remaining watch time. */
     #quotaLabel {
       display: none;
-      color: #ccc;
+      color: var(--color-text-3);
       font-family: -apple-system, system-ui, sans-serif;
       font-size: 12px;
       background: rgba(0,0,0,0.5);
@@ -376,7 +377,7 @@
       border-radius: 8px;
       white-space: nowrap;
     }
-    #quotaLabel.quota-low { color: #ffcc00; }
+    #quotaLabel.quota-low { color: var(--player-warn); }
 
     /* Phones: keep the top bar on one line and clear of notches. */
     #topBar { top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); }
@@ -523,7 +524,7 @@
       <button id="applyPlayback" type="button">Apply</button>
     </div>
     <p class="note">Applies to this browser. Changing playback type or quality reloads the player; live streams rejoin live.</p>
-    <p class="note"><a href="/licenses" target="_blank" rel="noopener" style="color:#8dc9ff">Software licenses</a></p>
+    <p class="note"><a href="/licenses" target="_blank" rel="noopener" style="color:var(--color-link-alt)">Software licenses</a></p>
   </dialog>
 
   <script>

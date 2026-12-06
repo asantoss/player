@@ -1,0 +1,97 @@
+/*
+ * Santos Cloud Player theme: the Crimson palette of Santos Cloud (home_lab web/src/styles/app.css),
+ * navy pages with the brand red.
+ *
+ * Every page loads this file before its own styles, and the page styles (plus the
+ * few inline styles set from JavaScript) refer to these variables instead of
+ * fixed colors. To reskin the player, change the values here.
+ *
+ * Translucent black/white overlays and shadows stay in the page styles, since
+ * they darken or lighten whatever is underneath and suit any dark theme.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds (Santos Cloud: --sc-bg #08142b, --sc-raised #0e1d3d, --sc-navy #13274f) */
+  --color-bg: #08142b;              /* page background */
+  --color-bg-sunken: #061024;       /* admin page, recessed panels */
+  --color-black: #000;              /* video and artwork backdrops */
+  --color-surface: #0e1d3d;         /* inputs, list rows, cards */
+  --color-surface-modal: #0e1d3d;   /* account dialog */
+  --color-surface-raised: #13274f;  /* buttons, panels */
+  --color-surface-hover: #1a3161;   /* secondary buttons */
+  --color-surface-strong: #26407a;  /* avatar fallback, chips */
+
+  /* Borders (Santos Cloud draws hairlines in translucent white) */
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+  --color-border: rgba(255, 255, 255, 0.14);
+  --color-border-mid: rgba(255, 255, 255, 0.2);
+  --color-border-strong: rgba(255, 255, 255, 0.28);
+  --color-border-stronger: rgba(255, 255, 255, 0.36);
+
+  /* Text, brightest to faintest (Santos Cloud: --sc-text #f5f7fb, --sc-muted rgba(220, 228, 245, .62)) */
+  --color-text-strong: #fff;
+  --color-text: #f5f7fb;
+  --color-text-2: #e1e7f3;
+  --color-text-3: #c9d2e5;
+  --color-text-4: #b2bdd6;
+  --color-text-5: #a0acc8;
+  --color-text-muted: #8f9bb8;
+  --color-text-faint: #75819f;
+  --color-text-credit: #75819f;
+
+  /* Accents (Santos Cloud: --sc-brand #e0244f) */
+  --color-accent: #e0244f;          /* primary action, focus rings, highlights */
+  --color-on-accent: #fff;          /* text on the accent */
+  --color-on-light: #13274f;        /* text on white buttons */
+  --color-selected: #e0244f;        /* active library tab, view switch, categories */
+  --color-tile: #13274f;            /* missing-artwork tile (the logo's navy) */
+  --color-tile-deep: #0a1a3a;       /* missing-artwork tile gradient end; keep both as plain hex */
+  --color-progress: #e0244f;        /* progress bars, sliders, resume banner */
+  --color-link: #ff6f8e;
+  --color-link-alt: #ff6f8e;        /* licenses links */
+  --color-focus: #ff6f8e;           /* admin page focus and selection */
+
+  /* Status */
+  --color-danger: #ff8a80;
+  --color-error-bg: #2a1020;
+  --color-error-text: #ffb3b3;
+  --color-error-border: #7a2e3e;
+  --color-warning-bg: #3a2a00;
+  --color-warning-text: #ffd98a;
+  --color-warning-border: #806000;
+  --color-online: #30d158;
+  --color-relay: #ffd60a;
+  --color-offline: #ff8a80;
+
+  /* Admin page */
+  --admin-selected-bg: #13274f;
+  --admin-link: #ff6f8e;
+
+  /* Player (canvas2) */
+  --player-accent: #e0244f;
+  --player-accent-active: #c41a42;
+  --player-accent-light: #ff6f8e;
+  --player-accent-text: #ffc2cf;
+  --player-surface: #0e1d3d;
+  --player-surface-2: #13274f;
+  --player-control: #1f3566;
+  --player-control-active: #2b467f;
+  --player-border: #26407a;
+  --player-divider: #1d3058;
+  --player-text-bright: #f5f7fb;
+  --player-text: #e3e8f3;
+  --player-text-dim: #a7b2cb;
+  --player-text-muted: #8d99b5;
+  --player-text-faint: #67738f;
+  --player-error-text: #ffbdad;
+  --player-live: #ff3b30;
+  --player-warn: #ffd60a;
+
+  /* Media server brand colors (sign-in buttons). Usually left as they are. */
+  --brand-plex: #e5a00d;
+  --brand-plex-ink: #111;
+  --brand-jellyfin-a: #aa5cc3;
+  --brand-jellyfin-b: #00a4dc;
+  --brand-emby: #52b54b;
+}

@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#08142b">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <script src="/unreachable-redirect.js"></script>
-  <title>FreeStuffCrazy Player — details</title>
+  <title>Santos Cloud Player — details</title>
+  <link rel="stylesheet" href="/theme.css">
   <style>
     * { box-sizing: border-box; }
     body {
-      background: #111; color: #eee; margin: 0;
+      background: var(--color-bg); color: var(--color-text); margin: 0;
       font-family: -apple-system, system-ui, sans-serif;
       min-height: 100vh;
     }
@@ -20,12 +21,12 @@
     }
     #backdropFade {
       position: fixed; inset: 0; z-index: 0;
-      background: linear-gradient(to top, #111 10%, rgba(17,17,17,0.4) 55%, rgba(17,17,17,0.75));
+      background: linear-gradient(to top, var(--color-bg) 10%, color-mix(in srgb, var(--color-bg) 40%, transparent) 55%, color-mix(in srgb, var(--color-bg) 75%, transparent));
     }
     #back {
       position: relative; z-index: 1;
       display: inline-block; margin: 16px;
-      background: rgba(0,0,0,0.5); color: #eee; border: 1px solid #444;
+      background: rgba(0,0,0,0.5); color: var(--color-text); border: 1px solid var(--color-border);
       border-radius: 8px; padding: 8px 14px; cursor: pointer;
       text-decoration: none; font-size: 14px;
     }
@@ -41,24 +42,24 @@
     #poster img { width: 100%; display: block; }
     #info { flex: 1; padding-top: 8px; }
     #title { font-size: 32px; font-weight: 700; margin: 0 0 6px; }
-    #subtitle { font-size: 16px; color: #aaa; margin: 0 0 14px; }
-    #meta { display: flex; gap: 10px; align-items: center; color: #ccc; font-size: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    #subtitle { font-size: 16px; color: var(--color-text-5); margin: 0 0 14px; }
+    #meta { display: flex; gap: 10px; align-items: center; color: var(--color-text-3); font-size: 14px; margin-bottom: 18px; flex-wrap: wrap; }
     #meta span { white-space: nowrap; }
     .badge {
-      border: 1px solid #666; border-radius: 4px; padding: 2px 7px; font-size: 12px;
+      border: 1px solid var(--color-border-strong); border-radius: 4px; padding: 2px 7px; font-size: 12px;
     }
-    #genres { margin-bottom: 16px; color: #999; font-size: 13px; }
-    #summary { font-size: 15px; line-height: 1.6; color: #ddd; max-width: 700px; margin-bottom: 26px; }
+    #genres { margin-bottom: 16px; color: var(--color-text-muted); font-size: 13px; }
+    #summary { font-size: 15px; line-height: 1.6; color: var(--color-text-2); max-width: 700px; margin-bottom: 26px; }
     .buttons { display: flex; gap: 12px; flex-wrap: wrap; }
     button.cta {
       display: flex; align-items: center; gap: 8px;
       border: none; border-radius: 8px; padding: 13px 22px; font-size: 15px; font-weight: 600;
       cursor: pointer;
     }
-    .primary { background: #fff; color: #111; }
-    .secondary { background: rgba(255,255,255,0.12); color: #eee; }
+    .primary { background: var(--color-text-strong); color: var(--color-on-light); }
+    .secondary { background: rgba(255,255,255,0.12); color: var(--color-text); }
 .rating::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-right: 3px; vertical-align: -0.12em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f5c518' d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E") center / contain no-repeat; }
-    #loading { position: relative; z-index: 1; padding: 40px; color: #888; }
+    #loading { position: relative; z-index: 1; padding: 40px; color: var(--color-text-faint); }
 
     @media (max-width: 700px) {
       #content { flex-direction: column; gap: 18px; padding: 10px 16px 32px; }

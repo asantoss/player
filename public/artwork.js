@@ -15,13 +15,19 @@ export function titleLines(title, max = 14, limit = 4) {
   return lines;
 }
 
+// A color from theme.css, for drawing where CSS variables cannot reach (an SVG data address). Falls back to the
+// default when there is no page (tests) or the variable is not set.
+const themeColor = (name, fallback) => {
+  try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace(/[&<>"]/g, '') || fallback; } catch { return fallback; }
+};
+
 // The tile as an SVG data address, which the page's image policy allows.
 export function fallbackArt(title) {
   const lines = titleLines(title);
   const size = lines.some((line) => line.length > 11) ? 34 : 42;
   const top = 200 - ((lines.length - 1) * size * 1.25) / 2;
-  const text = lines.map((line, i) => `<text x="200" y="${Math.round(top + i * size * 1.25)}" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="600" font-size="${size}" fill="#fff">${escapeXml(line)}</text>`).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#1f4a8a"/><stop offset="1" stop-color="#10254a"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/>${text}</svg>`;
+  const text = lines.map((line, i) => `<text x="200" y="${Math.round(top + i * size * 1.25)}" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="600" font-size="${size}" fill="${themeColor('--color-text-strong', '#fff')}">${escapeXml(line)}</text>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${themeColor('--color-tile', '#13274f')}"/><stop offset="1" stop-color="${themeColor('--color-tile-deep', '#0a1a3a')}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/>${text}</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 

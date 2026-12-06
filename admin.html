@@ -2,21 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#08142b">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin · FreeStuffCrazy Player</title>
+  <title>Admin · Santos Cloud Player</title>
+  <link rel="stylesheet" href="/theme.css">
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101010; color: #eee }
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: var(--color-bg-sunken); color: var(--color-text) }
     body { max-width: 1000px; margin: 0 auto; padding: 24px }
     header, nav, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
     header h1 { margin: 0; font-size: 1.5rem }
-    header a { margin-left: auto; color: #a5ccff }
+    header a { margin-left: auto; color: var(--admin-link) }
     nav { margin: 24px 0 }
-    button, input { box-sizing: border-box; min-height: 44px; border: 1px solid #666; border-radius: 8px; padding: 8px 12px; font: inherit; color: inherit; background: #222 }
+    button, input { box-sizing: border-box; min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: 8px; padding: 8px 12px; font: inherit; color: inherit; background: var(--color-surface-raised) }
     button { cursor: pointer }
-    button[aria-selected="true"] { border-color: #7bb5ff; background: #193b64 }
+    button[aria-selected="true"] { border-color: var(--color-focus); background: var(--admin-selected-bg) }
     button:disabled { opacity: .6; cursor: default }
-    :focus-visible { outline: 2px solid #7bb5ff; outline-offset: 3px }
+    :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px }
     #unlock { max-width: 520px; margin: 24px 0 }
     #unlock label { display: grid; gap: 6px; margin: 16px 0 }
   </style>
