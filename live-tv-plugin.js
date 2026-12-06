@@ -118,7 +118,10 @@ export function ffmpegArgs(input) {
     '-map', '0:v:0?', '-map', '0:a:0?',
     '-c:v', 'copy',
     '-c:a', 'aac', '-ac', '2', '-b:a', '160k',
-    '-f', 'mp4', '-movflags', 'frag_keyframe+empty_moov+default_base_moof',
+    // Short fragments (a quarter second), not one per keyframe: IPTV keyframes can be seconds apart, and
+    // a fragment is only sent once it is complete, so per-keyframe fragments arrive in bursts that drain
+    // the player's audio between them (it flickers between playing and buffering).
+    '-f', 'mp4', '-movflags', 'empty_moov+default_base_moof', '-frag_duration', '250000', '-flush_packets', '1',
     'pipe:1',
   ];
 }

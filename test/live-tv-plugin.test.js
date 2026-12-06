@@ -59,7 +59,9 @@ test('ffmpeg copies the video, converts audio to AAC and writes fragmented MP4 t
   const args = ffmpegArgs('http://pi/live/u/p/1.ts');
   assert.equal(args[args.indexOf('-c:v') + 1], 'copy');
   assert.equal(args[args.indexOf('-c:a') + 1], 'aac');
-  assert.match(args[args.indexOf('-movflags') + 1], /frag_keyframe\+empty_moov/);
+  assert.match(args[args.indexOf('-movflags') + 1], /empty_moov/);
+  assert.doesNotMatch(args[args.indexOf('-movflags') + 1], /frag_keyframe/, 'fragments are not tied to keyframes, which can be seconds apart');
+  assert.ok(Number(args[args.indexOf('-frag_duration') + 1]) <= 500000, 'short fragments keep audio and video flowing steadily');
   assert.equal(args.at(-1), 'pipe:1');
 });
 
